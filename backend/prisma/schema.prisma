@@ -1,0 +1,66 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Player {
+  id        String   @id @default(uuid()) @db.Uuid
+  username  String   @unique
+  totalWins Int      @default(0)
+  createdAt DateTime @default(now())
+
+  matchesAsPlayer1 Match[] @relation("Player1Matches")
+  matchesAsPlayer2 Match[] @relation("Player2Matches")
+  roundsWon        Round[] @relation("RoundWinner")
+  guesses          Guess[]
+}
+
+enum MatchStatus {
+  ONGOING
+  COMPLETED
+}
+
+model Match {
+  id        String      @id @default(uuid()) @db.Uuid
+  player1Id String      @db.Uuid
+  player2Id String      @db.Uuid
+  score1    Int         @default(0)
+  score2    Int         @default(0)
+  status    MatchStatus @default(ONGOING)
+  createdAt DateTime    @default(now())
+
+  player1   Player      @relation("Player1Matches", fields: [player1Id], references: [id])
+  player2   Player      @relation("Player2Matches", fields: [player2Id], references: [id])
+  rounds    Round[]
+}
+
+model Round {
+  id            String   @id @default(uuid()) @db.Uuid
+  matchId       String   @db.Uuid
+  word          String
+  revealedTiles Boolean[]
+  winnerId      String?  @db.Uuid
+  roundNumber   Int
+  createdAt     DateTime @default(now())
+
+  match         Match    @relation(fields: [matchId], references: [id])
+  winner        Player?  @relation("RoundWinner", fields: [winnerId], references: [id])
+  guesses       Guess[]
+}
+
+model Guess {
+  id        String   @id @default(uuid()) @db.Uuid
+  roundId   String   @db.Uuid
+  playerId  String   @db.Uuid
+  guess     String
+  isCorrect Boolean
+  timestamp DateTime @default(now())
+
+  round     Round    @relation(fields: [roundId], references: [id])
+  player    Player   @relation(fields: [playerId], references: [id])
+}

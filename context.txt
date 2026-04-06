@@ -1,0 +1,43 @@
+PROJECT CONTEXT: Hidden Word Duel Platform (6-Hour MVP)
+Objective: Build a real-time multiplayer word guessing game for two players. A hidden word is progressively revealed over timed ticks, and the first player to guess correctly wins the round.
+Constraint: We are under a strict 6-hour timebox. We are optimizing for speed, stability, and engineering process. We will use in-memory state for active gameplay to avoid database bottlenecks.
+
+1. Tech Stack
+Frontend: Next.js (React + Tailwind CSS for rapid styling).
+Backend: NestJS (REST APIs + WebSocket Gateway).
+Database & ORM: PostgreSQL + Prisma (for fast schema generation).
+Infrastructure: Docker & docker-compose (Local dev and DB containerization).
+
+2. Database Schema (Prisma)
+Create the following models:
+* Player: id (UUID), username (String, Unique), totalWins (Int, default 0), createdAt.
+* Match: id (UUID), player1Id (FK), player2Id (FK), score1 (Int, default 0), score2 (Int, default 0), status (Enum: ONGOING, COMPLETED), createdAt.
+* Round: id (UUID), matchId (FK), word (String), revealedTiles (Boolean[]), winnerId (FK, Nullable), roundNumber (Int), createdAt.
+* Guess: id (UUID), roundId (FK), playerId (FK), guess (String), isCorrect (Boolean), timestamp.
+
+3. Workflow & Game Logic (Strict State Machine)
+* In-Memory Active State: The active game loop (timers, active guesses, revealed letters) MUST be managed in-memory in NestJS (e.g., `Map<string, MatchState>`). DO NOT write to the database during the 5-second tick cycle.
+* Matchmaking: Simple FIFO queue. Two connected players are paired automatically.
+* Word Selection: Select randomly from a hardcoded array of English words in the backend.
+* Tick Cycle: Every 5 seconds, reveal one unrevealed tile. Accept ONLY ONE guess per player, per tick.
+* Persistence Trigger: ONLY write to PostgreSQL at `roundEnd` (saving the round winner) and `matchEnd` (saving the match winner and updating totalWins).
+* Disconnect Rule: If a player drops mid-round, the server automatically awards the win to the remaining player.
+
+4. STRICT EVALUATION RULES (Must Follow!)
+As an AI assisting with this project, you MUST adhere to the following criteria:
+* Incremental Commits: We must build step-by-step. Do NOT generate the entire app at once. Pause after every logical feature.
+* AI Review Files (MANDATORY): For every commit we make, you must generate a markdown file in the root directory (e.g., `commit-01-infra.md`). This file must contain: Summary, Reason, AI Review, and Improvements.
+* Mandatory Documentation: We must generate these markdown files in the root folder before finishing:
+  - `README.md`: Project overview, tech stack, setup, and Docker usage.
+  - `FeaturePlanning.md`: Game rules and matchmaking logic.
+  - `ImplementationPlan.md`: Explaining the architecture (e.g., why we use in-memory state for ticks and defer DB writes).
+
+5. Step-by-Step Execution Plan
+AI Agent Instruction: Please acknowledge you understand these rules. Then, we will proceed strictly step-by-step. Stop and wait for my confirmation after completing each step so I can test and make a git commit.
+
+* Step 1: Initialize Next.js, NestJS, write Dockerfiles + docker-compose.yml, and set up Prisma schema. (Pause for Commit & AI Review file).
+* Step 2: Build the In-Memory Game Engine Service in NestJS (Queue, Tick timers, Guess validation) without WebSockets yet. (Pause for Commit & AI Review file).
+* Step 3: Build the WebSocket Gateway in NestJS and link it to the Game Engine. (Pause for Commit & AI Review file).
+* Step 4: Build the Next.js Frontend UI (Lobby, Game Board, Timer, Inputs) and connect socket.io-client. (Pause for Commit & AI Review file).
+* Step 5: Inject Prisma into the backend to handle end-of-round and end-of-match DB writes. (Pause for Commit & AI Review file).
+* Step 6: Generate the mandatory documentation files (README.md, FeaturePlanning.md, ImplementationPlan.md). (Pause for Commit & AI Review file).
