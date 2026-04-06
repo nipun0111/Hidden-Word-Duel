@@ -9,7 +9,10 @@ export class GameEngineService {
   private matches: Map<string, MatchState> = new Map();
   private timers: Map<string, NodeJS.Timeout> = new Map();
 
-  startMatch(p1: { playerId: string; username: string }, p2: { playerId: string; username: string }): string {
+  // Callback to the gateway for real-time broadcasts
+  public onUpdate: (matchId: string, state: MatchState) => void;
+
+  startMatch(p1: { playerId: string; username: string }, p2: { playerId: string; username: string }): MatchState {
     const matchId = uuidv4();
     const word = this.getRandomWord();
     
@@ -40,7 +43,7 @@ export class GameEngineService {
     this.logger.log(`Starting match ${matchId}: ${p1.username} vs ${p2.username}. Word: ${word}`);
     
     this.startTickTimer(matchId);
-    return matchId;
+    return matchState;
   }
 
   private getRandomWord(): string {
@@ -50,7 +53,7 @@ export class GameEngineService {
   private startTickTimer(matchId: string) {
     const timer = setInterval(() => {
       this.tick(matchId);
-    }, 5000);
+    }, 15000);
     this.timers.set(matchId, timer);
   }
 
@@ -82,6 +85,10 @@ export class GameEngineService {
     } else {
       this.endRound(matchId, null);
     }
+
+    if (this.onUpdate) {
+      this.onUpdate(matchId, { ...match });
+    }
   }
 
   submitGuess(matchId: string, playerId: string, guess: string): { isCorrect: boolean; message: string } {
@@ -96,7 +103,7 @@ export class GameEngineService {
     }
 
     if (player.hasGuessedThisTick) {
-      return { isCorrect: false, message: 'Already guessed this tick. Wait for the next 5-second interval!' };
+      return { isCorrect: false, message: 'Already guessed this tick. Wait for the next interval!' };
     }
 
     player.hasGuessedThisTick = true;
@@ -124,10 +131,12 @@ export class GameEngineService {
       if (match.player2.id === winnerId) match.player2.score++;
     }
 
-    // For now, let's just complete the match after one round for this MVP stage
-    // Later we can handle multiple rounds.
     match.status = 'COMPLETED';
     this.logger.log(`Match ${matchId} completed. Final scores: ${match.player1.username}: ${match.player1.score}, ${match.player2.username}: ${match.player2.score}`);
+    
+    if (this.onUpdate) {
+      this.onUpdate(matchId, { ...match });
+    }
   }
 
   private stopTimer(matchId: string) {
