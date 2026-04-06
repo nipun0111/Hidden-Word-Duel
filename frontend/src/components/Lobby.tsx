@@ -4,9 +4,10 @@ import { motion } from 'framer-motion';
 interface LobbyProps {
   onJoin: (username: string) => void;
   isQueued: boolean;
+  onNavigate?: (view: string) => void;
 }
 
-export const Lobby: React.FC<LobbyProps> = ({ onJoin, isQueued }) => {
+export const Lobby: React.FC<LobbyProps> = ({ onJoin, isQueued, onNavigate }) => {
   const [username, setUsername] = useState('');
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -35,9 +36,9 @@ export const Lobby: React.FC<LobbyProps> = ({ onJoin, isQueued }) => {
         </span>
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
           <div className="hidden md:flex" style={{ alignItems: 'center', gap: '24px' }}>
-            <a href="#" style={{ color: '#0057bd', fontWeight: 700, fontSize: '14px', fontFamily: "'Plus Jakarta Sans', sans-serif", textDecoration: 'none' }}>Match</a>
-            <a href="#" style={{ color: '#2c2f30', fontWeight: 500, fontSize: '14px', fontFamily: "'Plus Jakarta Sans', sans-serif", textDecoration: 'none' }}>History</a>
-            <a href="#" style={{ color: '#2c2f30', fontWeight: 500, fontSize: '14px', fontFamily: "'Plus Jakarta Sans', sans-serif", textDecoration: 'none' }}>Rules</a>
+            <a style={{ color: '#0057bd', fontWeight: 700, fontSize: '14px', fontFamily: "'Plus Jakarta Sans', sans-serif", cursor: 'pointer' }}>Match</a>
+            <a onClick={() => onNavigate?.('history')} style={{ color: '#2c2f30', fontWeight: 500, fontSize: '14px', fontFamily: "'Plus Jakarta Sans', sans-serif", cursor: 'pointer' }}>History</a>
+            <a onClick={() => onNavigate?.('rules')} style={{ color: '#2c2f30', fontWeight: 500, fontSize: '14px', fontFamily: "'Plus Jakarta Sans', sans-serif", cursor: 'pointer' }}>Rules</a>
           </div>
           <div style={{ width: '40px', height: '40px', borderRadius: '50%', backgroundColor: '#e0e3e4', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <span className="material-symbols-outlined" style={{ color: '#595c5d', fontSize: '20px' }}>person</span>
@@ -72,15 +73,15 @@ export const Lobby: React.FC<LobbyProps> = ({ onJoin, isQueued }) => {
             }}>
               <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>sports_esports</span> Match
             </a>
-            <a href="#" style={{ 
+            <a onClick={() => onNavigate?.('history')} style={{ 
               display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 16px',
-              color: '#2c2f30', borderRadius: '8px', fontSize: '14px', fontWeight: 500, textDecoration: 'none',
+              color: '#2c2f30', borderRadius: '8px', fontSize: '14px', fontWeight: 500, cursor: 'pointer',
             }}>
               <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>history</span> History
             </a>
-            <a href="#" style={{ 
+            <a onClick={() => onNavigate?.('rules')} style={{ 
               display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 16px',
-              color: '#2c2f30', borderRadius: '8px', fontSize: '14px', fontWeight: 500, textDecoration: 'none',
+              color: '#2c2f30', borderRadius: '8px', fontSize: '14px', fontWeight: 500, cursor: 'pointer',
             }}>
               <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>menu_book</span> Rules
             </a>
